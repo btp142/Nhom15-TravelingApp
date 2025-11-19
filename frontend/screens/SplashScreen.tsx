@@ -15,62 +15,25 @@ export default function SplashScreen() {
   const navigation = useNavigation<SplashScreenNavigationProp>();
 
   useEffect(() => {
-    const checkAuth = async () => {
+    const navigateToLogin = async () => {
       try {
-        // Đợi ít nhất 2 giây để hiển thị splash screen
+        // Đợi 2 giây để hiển thị splash screen
         await new Promise(resolve => setTimeout(resolve, 2000));
         
-        // Lấy token và thông tin từ AsyncStorage
-        const token = await AsyncStorage.getItem("token");
-        const userInfo = await AsyncStorage.getItem("userInfo");
-        const lastActiveTime = await AsyncStorage.getItem("lastActiveTime");
+        // Chỉ xóa các key liên quan đến authentication, giữ lại cache
+        await AsyncStorage.removeItem("token");
+        await AsyncStorage.removeItem("userInfo");
+        await AsyncStorage.removeItem("lastActiveTime");
         
-        // Nếu không có token hoặc userInfo -> yêu cầu đăng nhập
-        if (!token || !userInfo) {
-          console.log("No valid session - redirecting to login");
-          await AsyncStorage.clear();
-          navigation.navigate("LoginScreen");
-          return;
-        }
-        
-        // Kiểm tra session timeout (30 phút)
-        const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 phút
-        const now = Date.now();
-        
-        if (!lastActiveTime) {
-          // Không có lastActiveTime -> session không hợp lệ
-          console.log("No lastActiveTime - clearing session");
-          await AsyncStorage.clear();
-          navigation.navigate("LoginScreen");
-          return;
-        }
-        
-        const timeSinceLastActive = now - parseInt(lastActiveTime);
-        
-        if (timeSinceLastActive > SESSION_TIMEOUT) {
-          // Quá 30 phút không hoạt động -> tự động đăng xuất
-          console.log("Session expired after 30 minutes - auto logout");
-          await AsyncStorage.clear();
-          navigation.navigate("LoginScreen");
-          return;
-        }
-        
-        // Session còn hợp lệ -> cập nhật thời gian và chuyển đến Home
-        await AsyncStorage.setItem("lastActiveTime", now.toString());
-        console.log("Valid session - redirecting to home");
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "Tabs" as never }],
-        });
+        // Luôn luôn chuyển đến màn hình đăng nhập
+        navigation.navigate("LoginScreen");
       } catch (error) {
-        console.error("Error checking auth:", error);
-        // Có lỗi -> clear và yêu cầu đăng nhập lại
-        await AsyncStorage.clear();
+        console.error("Error:", error);
         navigation.navigate("LoginScreen");
       }
     };
 
-    checkAuth();
+    navigateToLogin();
   }, []);
 
   return (
