@@ -17,47 +17,51 @@ export default function SplashScreen() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // Kiểm tra xem có token đã lưu không
-        const token = await AsyncStorage.getItem("token");
-        const lastActiveTime = await AsyncStorage.getItem("lastActiveTime");
-        
         // Đợi ít nhất 2 giây để hiển thị splash screen
         await new Promise(resolve => setTimeout(resolve, 2000));
         
-        if (token) {
-          // Kiểm tra thời gian không hoạt động (30 phút = 1800000 ms)
-          const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 phút
-          const now = Date.now();
-          
-          if (lastActiveTime) {
-            const timeSinceLastActive = now - parseInt(lastActiveTime);
-            
-            if (timeSinceLastActive > SESSION_TIMEOUT) {
-              // Quá 30 phút không hoạt động -> tự động đăng xuất
-              console.log("Session expired - auto logout");
-              await AsyncStorage.removeItem("token");
-              await AsyncStorage.removeItem("userInfo");
-              await AsyncStorage.removeItem("lastActiveTime");
-              navigation.navigate("LoginScreen");
-              return;
-            }
-          }
-          
-          // Cập nhật thời gian hoạt động
-          await AsyncStorage.setItem("lastActiveTime", now.toString());
-          
-          // Có token và chưa hết hạn -> tự động đăng nhập, chuyển đến Home
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "Tabs" as never }],
-          });
-        } else {
-          // Không có token -> chuyển đến màn hình login
+        // Kiểm tra xem có token đã lưu không
+        const token = await AsyncStorage.getItem("token");
+        const userInfo = await AsyncStorage.getItem("userInfo");
+        const lastActiveTime = await AsyncStorage.getItem("lastActiveTime");
+        
+        // Nếu không có token hoặc userInfo -> chuyển đến login
+        if (!token || !userInfo) {
+          console.log("No token or userInfo found - redirecting to login");
+          await AsyncStorage.clear(); // Clear tất cả dữ liệu cũ
           navigation.navigate("LoginScreen");
+          return;
         }
+        
+        // Kiểm tra thời gian không hoạt động (30 phút = 1800000 ms)
+        const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 phút
+        const now = Date.now();
+        
+        if (lastActiveTime) {
+          const timeSinceLastActive = now - parseInt(lastActiveTime);
+          
+          if (timeSinceLastActive > SESSION_TIMEOUT) {
+            // Quá 30 phút không hoạt động -> tự động đăng xuất
+            console.log("Session expired - auto logout");
+            await AsyncStorage.clear();
+            navigation.navigate("LoginScreen");
+            return;
+          }
+        }
+        
+        // Cập nhật thời gian hoạt động
+        await AsyncStorage.setItem("lastActiveTime", now.toString());
+        
+        // Có token hợp lệ và chưa hết hạn -> chuyển đến Home
+        console.log("Valid session found - redirecting to home");
+        navigation.reset({
+          index: 0,
+          routes: [{ name: "Tabs" as never }],
+        });
       } catch (error) {
         console.error("Error checking auth:", error);
         // Lỗi -> chuyển đến login để an toàn
+        await AsyncStorage.clear();
         navigation.navigate("LoginScreen");
       }
     };
