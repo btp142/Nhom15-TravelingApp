@@ -143,23 +143,14 @@ export default function CompleteProfileScreen() {
       });
 
       if (response.status === 201) {
-        // Lưu token và user info để tự động đăng nhập
-        if (response.data?.token) {
-          await AsyncStorage.setItem("token", response.data.token);
-          await AsyncStorage.setItem("lastActiveTime", Date.now().toString());
-          if (response.data?.user) {
-            await AsyncStorage.setItem("userInfo", JSON.stringify(response.data.user));
-          }
-        }
-        
         Alert.alert("Success", "Your account has been created successfully!", [
           {
             text: "OK",
             onPress: () => {
-              // Chuyển thẳng đến Home thay vì Login
+              // Chuyển đến màn hình đăng nhập
               navigation.reset({
                 index: 0,
-                routes: [{ name: "Tabs" as never }],
+                routes: [{ name: "LoginScreen" as never }],
               });
             },
           },
