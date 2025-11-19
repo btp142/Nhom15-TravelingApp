@@ -46,7 +46,7 @@ Nhom15-TravelingApp/
 Clone project này
 
 ```bash
-  git clone https://github.com/btp142/Traveling-App.git
+  git clone https://github.com/btp142/Nhom15-TravelingApp.git
 ```
 
 ### Front-end
